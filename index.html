@@ -1,23 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jagro Shop</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jagro Shop</title>
+
+<!-- ===== CSS ===== -->
+<style>
+/* ===== Body & Fonts ===== */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  background: #f4f8fb;
+  color: #222;
+  transition: background 0.3s, color 0.3s;
+}
+body.dark { background:#111; color:#eee; }
+
+/* ===== Header ===== */
+header {
+  background: linear-gradient(135deg, #007bff, #00b3ff);
+  color: white;
+  text-align: center;
+  padding: 15px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+header h1 { margin: 5px 0; font-size:1.8em; }
+.search-box { margin:10px auto; width:90%; }
+.search-box input {
+  width:100%; padding:10px; border-radius:8px; border:none; font-size:1em; outline:none;
+}
+.toggle-theme {
+  cursor:pointer; font-weight:bold; margin-top:5px;
+  display:inline-block; background:#fff;color:#007bff; padding:5px 10px; border-radius:5px;
+  transition:0.3s;
+}
+.toggle-theme:hover { background:#007bff;color:#fff; }
+
+/* ===== Categories ===== */
+.categories {
+  display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:10px 0;
+}
+.categories button {
+  border:none; background:white; color:#007bff; border-radius:8px; padding:8px 15px; font-weight:bold; cursor:pointer; transition:0.3s;
+}
+.categories button.active, .categories button:hover { background:#007bff; color:white; }
+
+/* ===== Product Grid ===== */
+.container {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; padding:15px; max-width:1200px; margin:auto;
+}
+.card {
+  position:relative; background:white; border-radius:12px; box-shadow:0 3px 8px rgba(0,0,0,0.1);
+  text-align:center; padding:15px; transition:transform 0.3s, box-shadow 0.3s;
+  overflow:hidden;
+}
+.card:hover { transform:translateY(-5px) scale(1.03); box-shadow:0 6px 15px rgba(0,0,0,0.2); }
+.card img { width:100%; height:180px; object-fit:cover; border-radius:8px; }
+.card h3 { font-size:1.05em; margin:10px 0; }
+.price { color:#007bff; font-weight:bold; font-size:1.1em; }
+.sale { background:#ff3d00; color:white; font-size:0.8em; padding:3px 6px; border-radius:4px; position:absolute; top:10px; left:10px; }
+.rating { color:#ffaa00; margin:5px 0; }
+.btns { display:flex; justify-content:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.btns a { text-decoration:none; color:white; padding:8px 12px; border-radius:8px; font-weight:bold; transition:0.3s; }
+.btns a.amazon { background:#007bff; }
+.btns a.flipkart { background:#ff6600; }
+
+/* ===== Quick Buy Popup ===== */
+.quick-buy {
+  position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);
+  display:flex; align-items:center; justify-content:center; color:white; font-weight:bold;
+  opacity:0; transition:opacity 0.3s; pointer-events:none; border-radius:12px;
+}
+.card:hover .quick-buy { opacity:1; pointer-events:auto; cursor:pointer; }
+
+/* ===== Flash Sale Countdown Timer ===== */
+.countdown {
+  font-size:0.85em; color:red; margin-top:5px;
+}
+
+/* ===== Trending Animation ===== */
+.scrolling-container {
+  overflow:hidden; position:relative; width:100%; padding:15px 0; background:#eaf4ff;
+}
+body.dark .scrolling-container { background:#222; }
+.scrolling-track { display:flex; width:calc(250px*10); animation:scroll-left 20s linear infinite; }
+.scrolling-card { flex:0 0 250px; margin-right:15px; background:white; border-radius:10px; box-shadow:0 3px 8px rgba(0,0,0,0.1); text-align:center; padding:10px; }
+.scrolling-card img { width:100%; height:150px; object-fit:cover; border-radius:6px; }
+.scrolling-card p { margin:5px 0; font-weight:bold; font-size:0.9em; }
+.scrolling-card .price { color:#007bff; font-weight:bold; }
+@keyframes scroll-left { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
+
+/* ===== Footer ===== */
+footer { background:#eaf4ff; text-align:center; padding:15px; font-size:0.9em; margin-top:20px; }
+body.dark footer { background:#111; color:#eee; }
+
+/* ===== Lazy load images ===== */
+img[data-src] { filter:blur(5px); transition:filter 0.3s; }
+img.loaded { filter:blur(0); }
+
+/* ===== Social Share Buttons ===== */
+.social-share { display:flex; justify-content:center; gap:10px; margin-top:5px; }
+.social-share a { text-decoration:none; font-size:1.2em; color:#007bff; transition:0.3s; }
+.social-share a:hover { color:#ff6600; }
+</style>
 </head>
 <body>
-  <header>
-    <h1>🛒 Jagro Shop</h1>
-    <p>Best Deals from Amazon & Flipkart</p>
-  </header>
 
-  <section id="product-list" class="products"></section>
+<!-- ===== Header ===== -->
+<header>
+<h1>🛒 Jagro Shop</h1>
+<p>Best Deals from Amazon & Flipkart</p>
+<div class="search-box">
+  <input type="text" id="search" placeholder="Search your product..." onkeyup="searchProduct()">
+</div>
+<div class="toggle-theme" onclick="toggleDarkMode()">Toggle Dark Mode</div>
+</header>
 
-  <footer>
-    <p>© 2025 Jagro Shop | Affiliate with Amazon & Flipkart</p>
-  </footer>
+<!-- ===== Trending Deals ===== -->
+<section class="scrolling-container">
+<div class="scrolling-track">
+  <div class="scrolling-card"><img src="https://m.media-amazon.com/images/I/71Wkkg7U7FL._SL1500_.jpg" alt="Samsung S24 Ultra"><p>Samsung Galaxy S24 Ultra</p><span class="price">₹79,999</span></div>
+  <div class="scrolling-card"><img src="https://m.media-amazon.com/images/I/61b73n-J5PL._UL1500_.jpg" alt="T-Shirt"><p>Men's Cotton T-Shirt</p><span class="price">₹499</span></div>
+  <div class="scrolling-card"><img src="https://m.media-amazon.com/images/I/61WzXKpID+L._SL1500_.jpg" alt="boAt Rockerz 450"><p>boAt Rockerz 450</p><span class="price">₹1,499</span></div>
+  <div class="scrolling-card"><img src="https://m.media-amazon.com/images/I/71Wkkg7U7FL._SL1500_.jpg" alt="Samsung S24 Ultra"><p>Samsung Galaxy S24 Ultra</p><span class="price">₹79,999</span></div>
+  <div class="scrolling-card"><img src="https://m.media-amazon.com/images/I/61b73n-J5PL._UL1500_.jpg" alt="T-Shirt"><p>Men's Cotton T-Shirt</p><span class="price">₹499</span></div>
+</div>
+</section>
 
-  <script src="script.js"></script>
-</body>
-</html>
+<!-- ===== Categories ===== -->
+<div class="categories">
+<button class="active" onclick="filterCategory('all')">All</button>
+<button onclick="filterCategory('mobile')">Mobiles</button>
+<button onclick="filterCategory('fashion')">Fashion</button>
+<button onclick="filterCategory('electronics')">Electronics</button>
+</div>
+
+<!-- ===== Product Grid ===== -->
+<div class="container" id="product-list">
+
+<!-- Sample Product Card -->
+<div class="card" data-category="mobile">
+<img data-src="https://m.media-amazon.com/images/I/71Wkkg7U7FL._SL1500_.jpg" alt="Samsung S24 Ultra" class="lazy">
+<h3>Samsung Galaxy S24 Ultra 5G</h3>
+<p class="price">₹79,999</p>
+<p class="rating">⭐⭐⭐⭐⭐ (1.2k+ sold)</p>
+<div class="countdown" data-end="2025-10-20T23:59:59">Sale ends in: --:--:--</div>
+<div class="btns">
+<a href="https://www.amazon.in/dp/B0CQGXYZ123?tag=jagroshop-21" class="amazon" target="_blank">Amazon</a>
+<a href="https://www.flipkart.com/samsung-galaxy-s24-ultra/p/itmeabc123" class="flipkart" target="_blank">Flipkart</a>
+</div>
+<div class="quick-buy">Quick Buy</div>
+<div class="social-share">
+<a href="#" onclick="shareWhatsApp('Samsung Galaxy S24 Ultra')">📱</a>
+<a href="#" onclick="shareFacebook('Samsung Galaxy S24 Ultra')">👍</a>
+<a href="#" onclick="shareTelegram('Samsung Galaxy S24 Ultra')">✈️</a>
+</div>
+</div>
+
+<!-- Add more cards as needed -->
+</div>
+
+<footer>© 2025 Jagro Shop | Affiliate with Amazon & Flipkart</footer>
+
+<!-- ===== JS ===== -->
+<script>
+// ===== Filter & Search =====
+function filterCategory(category){
+let cards=document.querySelectorAll('.card');
+let buttons=document.querySelectorAll('.categories button');
+buttons.forEach(btn=>btn.classList.remove('active'));
+event.target.classList.add('active');
+cards.forEach(card=>{card.style.display=(category==='all'||card.dataset.category===category)?'block':'none';});
+}
+function searchProduct(){
+let input=document.getElementById('search').value.toLowerCase();
+let cards=document.querySelectorAll('.card');
+cards.forEach(card=>{let title=card.querySelector('h3').innerText.toLowerCase();
+card.style.display=title.includes(input)?'block':'none';});
+}
+
+// ===== Dark Mode =====
+function toggleDarkMode(){ document.body.classList.toggle('dark'); }
+
+// ===== Lazy Load Images =====
+document.addEventListener("DOMContentLoaded", function(){
+let lazyImages=[].slice.call(document.querySelectorAll("img.lazy"));
+if("IntersectionObserver" in window){
+let lazyImageObserver=new IntersectionObserver(function(entries,observer){
+entries.forEach(function(entry){
+if(entry.isIntersecting){
+let lazyImage=entry.target;
+lazyImage.src=lazyImage.dataset.src;
+lazyImage.classList.add("loaded");
+lazyImageObserver.unobserve(lazyImage);
+}});});
+lazyImages.forEach(function(lazyImage){ lazyImageObserver.observe(lazyImage); });
+}else{ lazyImages.forEach(function(lazyImage){ lazyImage.src=lazyImage.dataset.src; }); }
+});
+
+// ===== Countdown Timer =====
+function startCountdown(){
+let timers=document.querySelectorAll('.countdown');
+timers.forEach(timer=>{
+let endTime=new Date(timer.dataset.end).getTime();
+setInterval(function(){
+let now=new Date().getTime();
+let distance=endTime-now;
+if(distance<0){ timer.innerHTML="Sale ended"; return; }
+let h=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+let m=Math.floor((distance%(1000*60*60))/(1000*60));
+let s=Math.floor((distance%(1000*60))/1000);
+timer.innerHTML=`Sale ends in: ${h}:${m}:${s}`;
+},1000);
+});
+}
+startCountdown();
+
+// ===== Social Share =====
+function share
