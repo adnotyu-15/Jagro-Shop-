@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jagro Admin</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>👑 Jagro Admin Panel</h1>
+
+  <div id="login-box">
+    <input type="password" id="password" placeholder="Enter Admin Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="admin-area" style="display:none;">
+    <h2>Add Product</h2>
+    <input id="pname" placeholder="Product Name">
+    <input id="pprice" placeholder="Price">
+    <input id="pimage" placeholder="Image URL">
+    <input id="plink" placeholder="Affiliate Link">
+    <button onclick="addProduct()">Add Product</button>
+
+    <h2>Product List</h2>
+    <div id="admin-products"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
